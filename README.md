@@ -603,6 +603,14 @@ Resultatene av denne brukervennlighetstesten er foreløpige og basert på kun é
 | Brukte tid på å finne egne registreringer | Innloggede får boksen «Mine registreringer» på forsiden |
 | Kommandobro burde liste ressursene slik den lister behovene | Ikke endret. Ressursene vises på kartet, og hele listen ligger under «Ressursliste» |
 
+**Funn fra egen gjennomgang:**
+
+| Det vi fant | Status |
+|---|---|
+| Melder man et behov uten å velge posisjon i kartet, skjer det ingenting når man trykker «Meld inn». Feilmeldingene om breddegrad og lengdegrad skrives inn i «Skriv inn koordinater selv», som er lukket, så brukeren ser dem ikke | Ikke endret før innlevering |
+| Kartet åpner zoomet ut over hele Norge, og man må zoome langt inn for å treffe en bestemt adresse | Ikke endret |
+| Ressursskjemaet har eget adressefelt og valgfritt kart, mens behovsskjemaet krever punkt i kartet og ikke har adressefelt | Ikke endret. De to skjemaene ble laget hver for seg |
+
 ## Git og GitHub
 
 Hver funksjon utvikles på sin egen branch, for eksempel `feature/sanntidsoppdatering-hele-nettsiden` eller `fiks/etter-signalr`, og kommer inn i `main` gjennom en pull request som en annen i gruppa ser over.
