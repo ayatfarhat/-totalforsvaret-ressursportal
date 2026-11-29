@@ -462,7 +462,7 @@ Enhetstester: `Nabohjelp.Tests/Personvern_Tests.cs` tester regelen for automatis
 | H9 | Admin sletter en bruker uten tildelinger | Brukeren og registreringene er borte | OK. Brukeren er slettet og kan ikke logge inn |
 | H10 | Bytt til EN | Menyen, forsiden og kontosidene vises på engelsk. Valget huskes | OK. Meny, forside, innlogging, registrering, Min konto, Brukere og personvern på engelsk. Valget huskes |
 | H11 | Registrer en ressurs med kartet på engelsk | Koordinatene lagres riktig | OK. Lagret som 58.1467 / 7.9956 |
-| H12 | `KrevTofaForAnsatte = true`, Kommune uten 2FA åpner Kommandobro | Forklaring om at 2FA kreves, med lenke til Min konto | Ikke testet ennå (kravet er av i Development) |
+| H12 | `KrevTofaForAnsatte = true`, Kommune uten 2FA åpner Kommandobro | Forklaring om at 2FA kreves, med lenke til Min konto | Bestått (29.11.2026) |
 | H13 | Trykk «Logg inn med Vipps» | Melding om at Vipps ikke er slått på ennå | OK. Meldingen vises på innloggingssiden. En ukjent leverandør (for eksempel «Google») gir 400 |
 | H14 | Trykk «Logg inn med Apple» | Melding om at Apple ikke er slått på ennå | OK |
 | H15 | Registrer en ressurs med navn og telefon, og se i databasen | Navn og telefon står som `kryptert:...` i tabellen `Ressurser`, men vises riktig i appen | OK. Begge felt er `kryptert:CfDJ8...` i databasen, også for en ressurs lagret før krypteringen fantes. Vises riktig på kvitteringen, Kommandobroen og i «Last ned mine data» |
@@ -516,8 +516,63 @@ GitHub Actions (`.github/workflows/ci.yml`) kjører enhetstestene ved hver pull 
 | K1 | Admin eller Kommune åpner Kommandobro | Kartet vises med markører for ressurser og behov | Bestått |
 | K2 | En Frivillig prøver å åpne Kommandobro | Ingen tilgang | Bestått. Dekkes også av systemtesten `Frivillig_FarIkkeTilgangTilKriseledelsensSider` |
 | K3 | Klikk på kartet i skjemaet for ny ressurs | En markør vises, og koordinatene fylles ut | Bestått |
-| K4 | Lagre en ny ressurs med valgt posisjon | Ressursen vises som en grønn markør på riktig sted på Kommandobro | Bør verifiseres på nytt etter at databasen ble byttet fra SQLite til MariaDB |
+| K4 | Lagre en ny ressurs med valgt posisjon | Ressursen vises som en grønn markør på riktig sted på Kommandobro | Bestått (29.11.2026). Verifisert med MariaDB |
 | K5 | Åpne appen i et smalt vindu | Menyen blir en mobilmeny, og kartet vises riktig | Bestått |
+
+### Dokumentasjon av manuelle tester H12 og K4
+
+**Testdato:** 29.11.2026
+
+#### H12 – Krav om tofaktorautentisering
+
+Applikasjonen ble startet med
+`Sikkerhet:KrevTofaForAnsatte = true` ved hjelp av
+testkonfigurasjonen `test-2fa.yml`.
+
+En kommunebruker uten aktivert tofaktorautentisering
+forsøkte å åpne Kommandobro.
+
+Systemet nektet tilgang og viste en forklaring om
+2FA-kravet med lenke til Min konto.
+
+**Resultat:** Bestått.
+
+![H12 – Tilgang nektet uten tofaktorautentisering](dokumentasjon/testbilder/H12.png)
+
+*Figur: Tilgangsavslag for kommunebruker uten aktivert 2FA.*
+
+#### K4 – Lagring av koordinater
+
+Testen ble gjennomført med MariaDB som database.
+
+En privatperson registrerte en traktor som testressurs
+og valgte en posisjon på kartet i Grimstad sentrum.
+Deretter ble det logget inn som kommunebruker for å
+kontrollere plasseringen i Kommandobro.
+
+**Testdata:**
+
+- Ressurstype: Traktor
+- Kommune: Grimstad
+- Adresse: Storgaten 15B, Grimstad
+- Breddegrad: 58.3414
+- Lengdegrad: 8.59294
+- Status: Tilgjengelig
+
+Registreringskvitteringen viste valgt posisjon og
+koordinater. Ressursen ble identifisert som en grønn
+markør i Kommandobro. Visuell sammenligning viste
+samsvar mellom plasseringen på de to kartene.
+
+**Resultat:** Bestått.
+
+![K4 – Registreringskvittering](dokumentasjon/testbilder/K4-1.png)
+
+*Figur: Registreringskvittering med koordinater og kartplassering.*
+
+![K4 – Ressursens plassering i Kommandobro](dokumentasjon/testbilder/K4-2.png)
+
+*Figur: Ressursens plassering i Kommandobro, vist med en grønn markør.*
 
 ### Tester av universell utforming
 
