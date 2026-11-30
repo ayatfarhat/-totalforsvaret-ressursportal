@@ -23,12 +23,12 @@
 
 <div class="kb-tall">
     <div class="kort-kommandobro tall-behov">
-        <strong>@Model.Behov.Count</strong>
-        <span>@(Model.Behov.Count == 1 ? T["Aktivt behov"] : T["Aktive behov"])</span>
+        <strong id="antallBehov">@Model.Behov.Count</strong>
+        <span id="tekstAntallBehov">@(Model.Behov.Count == 1 ? T["Aktivt behov"] : T["Aktive behov"])</span>
     </div>
     <div class="kort-kommandobro tall-ressurs">
-        <strong>@Model.Ressurser.Count</strong>
-        <span>@(Model.Ressurser.Count == 1 ? T["Ressurs på kartet"] : T["Ressurser på kartet"])</span>
+        <strong id="antallRessurser">@Model.Ressurser.Count</strong>
+        <span id="tekstAntallRessurser">@(Model.Ressurser.Count == 1 ? T["Ressurs på kartet"] : T["Ressurser på kartet"])</span>
     </div>
 </div>
 

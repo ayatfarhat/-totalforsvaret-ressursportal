@@ -484,6 +484,34 @@ function visOversikt(elementId, ressurser, behov) {
         }
     }
 
+    // Oppdaterer statistikktallene med de samme dataene som kartet.
+    function oppdaterStatistikk(nyeRessurser, nyeBehov) {
+        var antallBehov = document.getElementById('antallBehov');
+        var antallRessurser = document.getElementById('antallRessurser');
+        var tekstBehov = document.getElementById('tekstAntallBehov');
+        var tekstRessurser = document.getElementById('tekstAntallRessurser');
+
+        if (antallBehov) {
+            antallBehov.textContent = nyeBehov.length;
+        }
+
+        if (antallRessurser) {
+            antallRessurser.textContent = nyeRessurser.length;
+        }
+
+        if (tekstBehov) {
+            tekstBehov.textContent = nyeBehov.length === 1
+                ? tekst('Aktivt behov')
+                : tekst('Aktive behov');
+        }
+
+        if (tekstRessurser) {
+            tekstRessurser.textContent = nyeRessurser.length === 1
+                ? tekst('Ressurs på kartet')
+                : tekst('Ressurser på kartet');
+        }
+    }
+
     // Henter oppdaterte kartpunkter fra serveren.
     // Funksjonen erstatter gamle markører med nye,
     // men beholder kartet, zoomnivået og valgt avstandsfilter.
@@ -501,6 +529,9 @@ function visOversikt(elementId, ressurser, behov) {
         // Legger til nye markører med oppdatert informasjon.
         leggTilNaler(nyeRessurser);
         leggTilNaler(nyeBehov);
+
+        // Oppdaterer statistikktallene fra samme datasvar.
+        oppdaterStatistikk(nyeRessurser, nyeBehov);
 
         // Bruker det eksisterende avstandsfilteret på de nye punktene.
         // Kartet opprettes ikke på nytt.
