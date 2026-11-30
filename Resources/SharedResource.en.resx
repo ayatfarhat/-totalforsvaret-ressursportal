@@ -1596,6 +1596,9 @@
   <data name="Valgt utgangspunkt" xml:space="preserve">
     <value>Selected starting point</value>
   </data>
+    <data name="Valgt utgangspunkt for avstandsfilteret" xml:space="preserve">
+    <value>Selected starting point for the distance filter</value>
+  </data>
   <data name="Bildet er for stort. Maks størrelse er 5 MB." xml:space="preserve">
     <value>The image is too large. The maximum size is 5 MB.</value>
   </data>
