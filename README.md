@@ -24,7 +24,7 @@ Innbyggere melder behov, frivillige registrerer ressurser, og kommunens kriseled
 - **Ressurser:** frivillige registrerer utstyr, kjøretøy, lokaler eller innsats med type, kommune, adresse, posisjon på kart og bilde. Det viktigste er påkrevd: type, kommune, adresse, når ressursen er tilgjengelig, beskrivelse, og navn og telefon til en kontaktperson. «Tilgjengelig fra» er fylt inn med tiden nå, så brukeren slipper feilen for en tid som har vært. Eieren (og Kommune/Admin) kan endre og slette ressursen. En ressurs som er eller har vært tildelt, kan ikke slettes.
 - **Behov:** innbyggere melder behov med type, hast, posisjon, kommune og kontaktinfo. Beskrivelsen får forslag etter type. Behovet kan endres og trekkes tilbake så lenge det ikke er tildelt, og statusen følges under «Mine behov».
 - **Statushistorikk:** hvert behov viser når det ble meldt og hver statusendring etterpå (for eksempel «Under vurdering» og «Tildelt: Aggregat»). Den som meldte behovet, ser historikken under «Mine behov». Kriseledelsen ser den i behovskøen, sammen med hvem som gjorde endringen. Endringene lagres i `Models/StatusEndring.cs`.
-- **Behovskø og statusflyt:** Kommune og Admin ser alle behov med posisjon (kommune og punkt på kart), nyeste først, og flytter dem gjennom Ny → Under vurdering → Tildelt → Løst (eller Avvist). Køen er delt i fanene Åpne, Pågår og Lukket, og kan filtreres på type, hast og kommune og sorteres med akutte først. Reglene ligger i `Models/BehovStatusflyt.cs`.
+- **Behovskø og statusflyt:** Kommune og Admin ser alle behov med posisjon (kommune og punkt på kart), nyeste først, og flytter dem gjennom Ny → Under vurdering → Tildelt → Løst (eller Avvist). Køen er delt i fanene Åpne, Pågår, Lukket og Alle og kan filtreres på type, hast og kommune og sorteres med akutte først. Reglene ligger i `Models/BehovStatusflyt.cs`.
 - **Ressursliste** (`/Ressurs/Oversikt`): Kommune og Admin ser alle ressursene, delt i Tilgjengelige og Tildelte, med filter på type og kommune.
 - **Kommune fra kartet:** når brukeren trykker «Bruk min posisjon» eller på kartet, slår siden opp kommunen og nærmeste adresse hos Kartverket og fyller dem inn. Kommunen kan også skrives inn selv (med forslag mens man skriver).
 - **Menyer:** innloggede har en brukermeny (Min konto, Mine behov, Mine ressurser, Logg ut). Kommune og Admin har i tillegg menyen «Kriseledelse» med behovskø, ressursliste, tildeling og Kommandobro.
@@ -343,7 +343,7 @@ Målet er WCAG 2.1 nivå AA.
 | Kommune | Beredskapsansatte | I tillegg: Kommandobro, behovskø, tildeling, ressursliste per kommune, ønskede ressurser |
 | Admin | Systemansvarlig | I tillegg: brukeradministrasjon (`/Admin`) |
 
-Hvem som regnes som ansatt er definert ett sted, i policyen `Ansatt` i `Program.cs`. Controllerne bruker `[Authorize(Policy = "Ansatt")]` i stedet for å gjenta rollene. Brukeradministrasjonen bruker policyen `Admin`.
+Hvem som regnes som ansatt er definert ett sted, i `Services/Tilgang.cs`. `Program.cs` registrerer den som policyen `Ansatt`, og controllerne bruker `[Authorize(Policy = "Ansatt")]` i stedet for å gjenta rollene. Brukeradministrasjonen bruker policyen `Admin`.
 
 ### Autentisering for ulike brukergrupper
 
@@ -357,7 +357,7 @@ Hvem som regnes som ansatt er definert ett sted, i policyen `Ansatt` i `Program.
 
 | Trussel | Tiltak | Hvor i koden |
 |---|---|---|
-| Gjetting av passord | Kontoen låses i 5 minutter etter 5 feil passord. Maks 10 forsøk per minutt per IP-adresse på innlogging, registrering og invitasjoner (feilkode 429) | `Program.cs`, `Services/Sikkerhet.cs` |
+| Gjetting av passord | Kontoen låses i 5 minutter etter 5 feil passord. Maks 10 forsøk per minutt per IP-adresse på innlogging, 2FA-kode, registrering, Vipps/Apple og invitasjoner (feilkode 429) | `Program.cs`, `Services/Sikkerhet.cs` |
 | Svake passord | Minst 8 tegn med stor og liten bokstav, tall og spesialtegn, både i skjemaene og i Identity | `RegisterViewModel`, `Program.cs` |
 | Stjålet passord | 2FA med autentiseringsapp. Kan kreves for Kommune og Admin (`Sikkerhet:KrevTofaForAnsatte`) | `AccountController`, `Services/Tilgang.cs` |
 | Tilgang til andres data | Policyene `Ansatt` og `Admin`, og sjekk av eier før endring og sletting | Controllerne, `Services/Tilgang.cs` |
