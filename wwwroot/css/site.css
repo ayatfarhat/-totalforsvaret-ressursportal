@@ -1029,6 +1029,7 @@ body.kb {
 .kb-tegnforklaring .farge-planlagt { background: var(--lys); }
 .kb-tegnforklaring .farge-gi { background: var(--gi); }
 .kb-tegnforklaring .farge-opptatt { background: var(--kantlinje); }
+.kb-tegnforklaring .farge-utgangspunkt { background: #3388cc; }
 
 /* Boksen som vises når man trykker på en prikk (lages i kart.js). */
 .kart-info { font-size: .9rem; line-height: 1.4; }

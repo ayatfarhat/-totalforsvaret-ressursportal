@@ -1596,6 +1596,9 @@
   <data name="Valgt utgangspunkt" xml:space="preserve">
     <value>Selected starting point</value>
   </data>
+    <data name="Valgt utgangspunkt for avstandsfilteret" xml:space="preserve">
+    <value>Selected starting point for the distance filter</value>
+  </data>
   <data name="Bildet er for stort. Maks størrelse er 5 MB." xml:space="preserve">
     <value>The image is too large. The maximum size is 5 MB.</value>
   </data>
@@ -2013,8 +2016,14 @@
   <data name="Posisjon valgt." xml:space="preserve">
     <value>Position selected.</value>
   </data>
-  <data name="Finner kommunen ..." xml:space="preserve">
+    <data name="Finner kommunen ..." xml:space="preserve">
     <value>Finding the municipality ...</value>
+  </data>
+  <data name="Vent til kommuneoppslaget er ferdig." xml:space="preserve">
+    <value>Wait until the municipality lookup is complete.</value>
+  </data>
+  <data name="Kommunen er korrigert til {0}. Kontroller opplysningene og send inn på nytt." xml:space="preserve">
+    <value>The municipality has been corrected to {0}. Check the information and submit again.</value>
   </data>
   <data name="Posisjon valgt i {0} kommune." xml:space="preserve">
     <value>Position selected in {0} municipality.</value>

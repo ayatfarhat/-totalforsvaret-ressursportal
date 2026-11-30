@@ -107,19 +107,20 @@ function startKartvelger(element) {
         }
     }
 
-    // Slår opp kommunen og nærmeste adresse for punktet hos Kartverket (gratis, åpne
-    // tjenester på ws.geonorge.no) og fyller dem inn i skjemaet. Feltene fylles bare
-    // hvis de er tomme eller ble fylt inn av kartet tidligere, så vi aldri skriver over
-    // noe brukeren har skrevet selv. Går oppslaget galt, skriver brukeren inn selv.
+    // Slår opp kommunen og nærmeste adresse for punktet hos Kartverket.
+    // Kommunen oppdateres slik at den samsvarer med valgt kartposisjon.
+    // Manuelt innskrevet adresse beholdes.
+    // Går oppslaget galt, må brukeren kontrollere opplysningene selv.
     //
     // «await» betyr: vent på svaret fra Kartverket før neste linje kjøres. Resten av
     // siden virker som vanlig mens vi venter.
-    var forrigeKommune = '';
     var forrigeAdresse = '';
     var oppslagNummer = 0;
+    var kommuneOppslagPagar = false;
+    var bekreftetKommune = null;
 
     function finnStedet(breddegrad, lengdegrad) {
-        // Klikker brukeren flere ganger fort, bruker vi bare svaret på det siste klikket.
+    // Klikker brukeren flere ganger fort, bruker vi bare svaret på det siste klikket.
         oppslagNummer = oppslagNummer + 1;
 
         if (kommuneFelt !== null) {
@@ -130,37 +131,62 @@ function startKartvelger(element) {
         }
     }
 
-    // Spør Kartverket hvilken kommune punktet ligger i, og fyller inn kommunefeltet.
+    // Spør Kartverket hvilken kommune punktet ligger i.
     async function finnKommunen(breddegrad, lengdegrad, detteOppslaget) {
+        kommuneOppslagPagar = true;
+        bekreftetKommune = null;
+        kommuneFelt.value = '';
+
         statusTekst.textContent = tekst('Finner kommunen ...');
 
+        var kontroll = new AbortController();
+        var tidsgrense = setTimeout(function () {
+            kontroll.abort();
+        }, 5000);
+
         try {
-            var svar = await fetch('https://ws.geonorge.no/kommuneinfo/v1/punkt?koordsys=4258&nord=' + breddegrad + '&ost=' + lengdegrad);
+            var svar = await fetch(
+                'https://ws.geonorge.no/kommuneinfo/v1/punkt?koordsys=4258&nord='
+                + breddegrad + '&ost=' + lengdegrad,
+                { signal: kontroll.signal }
+            );
+
             if (!svar.ok) {
                 throw new Error('Fant ingen kommune');
             }
+
             var data = await svar.json();
 
-            // Brukeren har klikket et nytt sted mens vi ventet: dette svaret er utdatert.
             if (detteOppslaget !== oppslagNummer) {
                 return;
             }
 
-            // Navnet hentes fra vår egen liste (datalist), så det blir likt som ellers på siden.
-            var valg = document.querySelector('#kommuneliste option[data-nummer="' + data.kommunenummer + '"]');
+            var valg = document.querySelector(
+                '#kommuneliste option[data-nummer="' + data.kommunenummer + '"]'
+            );
+
             if (valg === null) {
                 throw new Error('Ukjent kommune');
             }
 
-            if (kommuneFelt.value === '' || kommuneFelt.value === forrigeKommune) {
-                kommuneFelt.value = valg.value;
-                forrigeKommune = valg.value;
-                sjekkFeltet(kommuneFelt);
-            }
-            statusTekst.textContent = tekst('Posisjon valgt i {0} kommune.', valg.value);
+            kommuneFelt.value = valg.value;
+            bekreftetKommune = valg.value;
+            sjekkFeltet(kommuneFelt);
+
+            statusTekst.textContent = tekst(
+                'Posisjon valgt i {0} kommune.', valg.value
+            );
         } catch (feil) {
             if (detteOppslaget === oppslagNummer) {
-                statusTekst.textContent = tekst('Posisjon valgt. Fant ikke kommunen, skriv den inn selv.');
+                statusTekst.textContent = tekst(
+                    'Posisjon valgt. Fant ikke kommunen, skriv den inn selv.'
+                );
+            }
+        } finally {
+            clearTimeout(tidsgrense);
+
+            if (detteOppslaget === oppslagNummer) {
+                kommuneOppslagPagar = false;
             }
         }
     }
@@ -209,28 +235,65 @@ function startKartvelger(element) {
         lengdeFelt.value = lengdeFelt.value.replace(',', '.').trim();
     }
 
-    function flyttNalFraFeltene() {
+        function flyttNalFraFeltene() {
         rensKoordinater();
-        var breddegrad = parseFloat(breddeFelt.value);
-        var lengdegrad = parseFloat(lengdeFelt.value);
 
-        // Koordinater utenfor jordkloden ignoreres (serveren gir feilmelding).
-        var gyldig = !isNaN(breddegrad) && !isNaN(lengdegrad)
+        var breddegrad = Number(breddeFelt.value);
+        var lengdegrad = Number(lengdeFelt.value);
+
+        var gyldig = breddeFelt.value !== ''
+            && lengdeFelt.value !== ''
+            && Number.isFinite(breddegrad)
+            && Number.isFinite(lengdegrad)
             && breddegrad >= -90 && breddegrad <= 90
             && lengdegrad >= -180 && lengdegrad <= 180;
 
         if (gyldig) {
             velgSted(breddegrad, lengdegrad);
             kart.setView([breddegrad, lengdegrad], 13);
+        } else if (slaOppStedet) {
+            oppslagNummer++;
+            kommuneOppslagPagar = false;
+            bekreftetKommune = null;
+
+            if (kommuneFelt !== null) {
+                kommuneFelt.value = '';
+            }
         }
     }
+
     breddeFelt.addEventListener('change', flyttNalFraFeltene);
     lengdeFelt.addEventListener('change', flyttNalFraFeltene);
 
-    // Rydder også når skjemaet sendes (for eksempel hvis brukeren trykker Enter).
+        // Kontrollerer koordinater og kommune før skjemaet sendes.
     var skjema = element.closest('form');
     if (skjema !== null) {
-        skjema.addEventListener('submit', rensKoordinater);
+        skjema.addEventListener('submit', function (hendelse) {
+            rensKoordinater();
+
+            if (kommuneOppslagPagar) {
+                hendelse.preventDefault();
+                statusTekst.textContent = tekst(
+                    'Vent til kommuneoppslaget er ferdig.'
+                );
+                return;
+            }
+
+            if (kommuneFelt !== null &&
+                bekreftetKommune !== null &&
+                kommuneFelt.value.trim() !== bekreftetKommune) {
+
+                hendelse.preventDefault();
+
+                kommuneFelt.value = bekreftetKommune;
+                sjekkFeltet(kommuneFelt);
+
+                statusTekst.textContent = tekst(
+                    'Kommunen er korrigert til {0}. Kontroller opplysningene og send inn på nytt.',
+                    bekreftetKommune
+                );
+            }
+        }, true);
     }
     // Når siden åpnes med koordinater (for eksempel ved redigering), står kommunen og
     // adressen der allerede. Da slår vi ikke opp stedet, bare når brukeren velger et nytt.
@@ -484,6 +547,34 @@ function visOversikt(elementId, ressurser, behov) {
         }
     }
 
+    // Oppdaterer statistikktallene med de samme dataene som kartet.
+    function oppdaterStatistikk(nyeRessurser, nyeBehov) {
+        var antallBehov = document.getElementById('antallBehov');
+        var antallRessurser = document.getElementById('antallRessurser');
+        var tekstBehov = document.getElementById('tekstAntallBehov');
+        var tekstRessurser = document.getElementById('tekstAntallRessurser');
+
+        if (antallBehov) {
+            antallBehov.textContent = nyeBehov.length;
+        }
+
+        if (antallRessurser) {
+            antallRessurser.textContent = nyeRessurser.length;
+        }
+
+        if (tekstBehov) {
+            tekstBehov.textContent = nyeBehov.length === 1
+                ? tekst('Aktivt behov')
+                : tekst('Aktive behov');
+        }
+
+        if (tekstRessurser) {
+            tekstRessurser.textContent = nyeRessurser.length === 1
+                ? tekst('Ressurs på kartet')
+                : tekst('Ressurser på kartet');
+        }
+    }
+
     // Henter oppdaterte kartpunkter fra serveren.
     // Funksjonen erstatter gamle markører med nye,
     // men beholder kartet, zoomnivået og valgt avstandsfilter.
@@ -501,6 +592,9 @@ function visOversikt(elementId, ressurser, behov) {
         // Legger til nye markører med oppdatert informasjon.
         leggTilNaler(nyeRessurser);
         leggTilNaler(nyeBehov);
+
+        // Oppdaterer statistikktallene fra samme datasvar.
+        oppdaterStatistikk(nyeRessurser, nyeBehov);
 
         // Bruker det eksisterende avstandsfilteret på de nye punktene.
         // Kartet opprettes ikke på nytt.
