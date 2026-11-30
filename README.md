@@ -193,6 +193,8 @@ Prosjektet bruker:
 
 ## Systemarkitektur
 
+![Arkitekturdiagram for BeredskapsPortalen](docs/Arkitektur.png)
+
 Prosjektet følger MVC-arkitekturen. Hver funksjon har sin egen Controller, View-mappe og (ved behov) en egen Model eller ViewModel:
 
 | Funksjon | Controller | Views | Model / ViewModel |
