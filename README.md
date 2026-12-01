@@ -54,10 +54,11 @@ Applikasjonen kan kjøres på to måter:
 | **Åpnes på** | <http://localhost:8080> | <http://localhost:5144> |
 | **Brukes til** | Vanlig kjøring og testing | Utvikling |
 
-Docker Desktop må være startet før du kjører `docker compose`.
+> [!IMPORTANT]
+> Docker Desktop må være startet før du kjører `docker compose`.
 
-**Windows:** Docker Desktop krever WSL 2. Installasjonen spør om det. Ellers kan du kjøre `wsl --install` i PowerShell som administrator og starte maskinen på nytt. Kommandoene i denne README-en virker likt i PowerShell, Git Bash og Terminal på Mac.
-
+> [!NOTE]
+> **Windows:** Docker Desktop krever WSL 2. Installasjonen spør om det. Ellers kan du kjøre `wsl --install` i PowerShell som administrator og starte maskinen på nytt. Kommandoene i denne README-en virker likt i PowerShell, Git Bash og Terminal på Mac.
 Begge bruker den samme MariaDB-databasen for brukere, behov, ressurser, tildelinger og ønskede ressurser. Bilder av ressurser lagres som filer i `wwwroot/uploads/ressurser/`. Kjør bare én av kjøremåtene om gangen.
 
 ### Starte applikasjonen med Docker
@@ -70,7 +71,8 @@ docker compose up --build
 
 Åpne deretter <http://localhost:8080> i nettleseren.
 
-Første gang tar det noen minutter, fordi Docker må laste ned .NET- og MariaDB-bildene.
+> [!TIP]
+> Første gang tar det noen minutter, fordi Docker må laste ned .NET- og MariaDB-bildene.
 
 `docker compose` starter to containere: selve webapplikasjonen og en MariaDB-database. Applikasjonen kjører databasemigrasjoner automatisk ved oppstart, så databasen er klar til bruk med det samme.
 
@@ -82,7 +84,10 @@ Trykk `Ctrl + C` i terminalen. For å fjerne containerne helt:
 docker compose down
 ```
 
-Databasen beholdes i et Docker-volum. For å slette den også:
+Databasen beholdes i et Docker-volum.
+
+> [!CAUTION]
+> Kommandoen under sletter databasen og alle data i den permanent.
 
 ```bash
 docker compose down -v
@@ -90,13 +95,16 @@ docker compose down -v
 
 ### Testbrukere
 
-Når appen kjører i utviklingsmodus (`Development`, som Docker og `dotnet run` bruker), opprettes tre testbrukere ved oppstart. De lages ikke i produksjon, fordi passordene står her:
+Når appen kjører i utviklingsmodus (`Development`, som Docker og `dotnet run` bruker), opprettes tre testbrukere ved oppstart:
 
 | E-post | Passord | Rolle |
 |---|---|---|
 | admin@test.no | Admin123! | Admin |
 | kommune@test.no | Kommune123! | Kommune |
 | privatperson@test.no | Privat123! | Frivillig |
+
+> [!WARNING]
+> Passordene står i klartekst i denne fila. Derfor opprettes disse brukerne aldri i produksjon.
 
 Tilgangsstyringen i appen bruker rollene `Admin`, `Kommune` og `Frivillig`.
 
