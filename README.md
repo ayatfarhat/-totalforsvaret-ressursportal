@@ -193,6 +193,8 @@ Prosjektet bruker:
 
 ## Systemarkitektur
 
+![Arkitekturdiagram for BeredskapsPortalen](docs/Arkitektur.png)
+
 Prosjektet følger MVC-arkitekturen. Hver funksjon har sin egen Controller, View-mappe og (ved behov) en egen Model eller ViewModel:
 
 | Funksjon | Controller | Views | Model / ViewModel |
@@ -207,7 +209,7 @@ Prosjektet følger MVC-arkitekturen. Hver funksjon har sin egen Controller, View
 | Forside (med varsler og «Mine registreringer»), infosider (personvern, vilkår, cookies, tilgjengelighet, spørsmål og svar), feilsider og språkvalg | `HomeController` | `Views/Home/` | `ForsideViewModel`, `TildelingsvarselViewModel`, `VanligeSporsmal` |
 | Søk på nettsiden | `SokController` | `Views/Sok/` | `SokViewModel` |
 
-`Models/` inneholder det som lagres i databasen (`Behov`, `Ressurs`, `Tildeling`, `OnsketRessurs`, `StatusEndring`) og regler som hører til dem (`BehovStatusflyt`, `Kommuner`, `Visningstekst`). `ViewModels/` inneholder klassene som bare brukes til å vise sider og ta imot skjemaer, slik at brukeren aldri sender inn felt som eier, status eller ID direkte til databasen.
+`Models/` inneholder det som lagres i databasen (`Behov`, `Ressurs`, `Tildeling`, `OnsketRessurs`, `StatusEndring`, `Invitasjon`) og regler som hører til dem (`BehovStatusflyt`, `Kommuner`, `Visningstekst`). `ViewModels/` inneholder klassene som bare brukes til å vise sider og ta imot skjemaer, slik at brukeren aldri sender inn felt som eier, status eller ID direkte til databasen.
 
 Database-tilgangen går gjennom `ApplicationDbContext` i `Data/`, sammen med `SeedData.cs` (testbrukere) og `RoleInitializer.cs` (roller). Selve databasestrukturen styres av migrasjonsfilene i `Migrations/`.
 
@@ -504,6 +506,8 @@ SYSTEMTEST_URL=http://localhost:8080 dotnet test Nabohjelp.Tests/Nabohjelp.Tests
 ```
 
 Uten `SYSTEMTEST_URL` hopper systemtestene over seg selv.
+
+Fartsgrensetesten kjøres for seg med `--filter "Kategori=Fartsgrense"`, fordi den bruker opp innloggingsgrensen.
 
 GitHub Actions (`.github/workflows/ci.yml`) kjører enhetstestene ved hver pull request og push mot `main`. Jobben `systemtest` starter appen og MariaDB med Docker og kjører systemtestene, så den sjekker også at Docker-oppsettet og migrasjonene virker.
 
