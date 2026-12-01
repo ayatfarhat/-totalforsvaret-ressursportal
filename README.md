@@ -672,6 +672,26 @@ Resultatene av denne brukervennlighetstesten er foreløpige og basert på kun é
 | Brukte tid på å finne egne registreringer | Innloggede får boksen «Mine registreringer» på forsiden |
 | Kommandobro burde liste ressursene slik den lister behovene | Ikke endret. Ressursene vises på kartet, og hele listen ligger under «Ressursliste» |
 
+**Funn fra egen gjennomgang:**
+
+| Det vi fant | Status |
+|---|---|
+| Melder man et behov uten å velge posisjon i kartet, skjer det ingenting når man trykker «Meld inn». Feilmeldingene om breddegrad og lengdegrad skrives inn i «Skriv inn koordinater selv», som er lukket, så brukeren ser dem ikke | Ikke endret. Testet på nytt 01.12.2026, feilen står fortsatt |
+| Kartet åpner zoomet ut over hele Norge, og man må zoome langt inn for å treffe en bestemt adresse | Ikke endret |
+| Ressursskjemaet har eget adressefelt og valgfritt kart, mens behovsskjemaet krever punkt i kartet og ikke har adressefelt | Ikke endret. De to skjemaene ble laget hver for seg |
+
+### Sanntidsoppdateringer
+
+Testet 01.12.2026 med to nettlesere samtidig: Chrome innlogget som Admin og Edge som Frivillig, begge mot localhost. Admin rørte ikke siden underveis.
+
+| #  | Test | Forventet resultat | Resultat |
+|----|------|--------------------|----------|
+| S1 | Frivillig melder inn et behov mens Admin har Kommandobro åpen | Markøren vises på Admins kart, og tallet for aktive behov øker, uten at siden lastes på nytt | Bestått. Markøren kom, og tallet gikk fra 10 til 11 |
+| S2 | Frivillig registrerer en ressurs mens Admin har Kommandobro åpen | Markøren vises, og tallet for ressurser øker | Bestått. Markøren kom, og tallet gikk fra 5 til 6 |
+| S3 | Admin tildeler en ressurs mens Frivillig har «Mine behov» åpen | Frivillig får beskjed om at lista har endret seg | Bestått. Banneret «Det kan ha kommet endringer i listen» kom av seg selv. Etter klikk på «Oppdater listen» flyttet behovet seg fra Åpne til Pågår, og statuslinja viste Tildelt |
+
+Tellerne i oversikten oppdaterte seg ikke da vi testet 29.11.2026. Det ble rettet i pull request #64 og bekreftet i testen over.
+
 ## Git og GitHub
 
 Hver funksjon utvikles på sin egen branch, for eksempel `feature/sanntidsoppdatering-hele-nettsiden` eller `fiks/etter-signalr`, og kommer inn i `main` gjennom en pull request som en annen i gruppa ser over.
