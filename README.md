@@ -604,6 +604,16 @@ ROLLBACK;
 
 Etter testene fantes ressurs 1, behov 2 og tildeling 1 fortsatt, og alle tre testbrukerne var på plass. Gjennom appen kan det ikke oppstå ressurser uten eier, fordi `KontoService` sletter dem før kontoen. Men databasen hindrer det ikke selv. En fremmednøkkel med SET NULL, sammen med at navn og telefon tømmes, ville løst det uten å bryte personvernet. Det er ikke laget ennå.
 
+### Sikkerhetstesting
+
+Vi testet de eksisterende sikkerhetstiltakene lokalt med Docker og MariaDB.
+
+- **Kryptering:** Alle 13 testene i den filtrerte testkjøringen bestod. Vi registrerte også en testressurs og kontrollerte at navn og telefonnummer hadde krypteringsmarkøren `kryptert:` i databasen.
+- **Tilgangskontroll:** En vanlig bruker ble nektet tilgang til `/Admin`. En bruker med rollen Admin kunne åpne samme adresse og se siden «Brukere».
+- **SQL-injeksjon:** Vi kontrollerte SQL-loggen for e-postsøket på adminsiden. Loggen viste at EF Core sendte søketeksten som parameteren `@__sok_0_contains`. Dette bekrefter at den testede spørringen behandler søketeksten som data.
+- **Skriptinjeksjon (XSS):** Ved gjennomgang av koden så vi at Razor HTML-koder ressursbeskrivelsen på bekreftelsessiden, og at kartet bruker `textContent` for å vise brukerinnhold som tekst. Dette ble kontrollert i koden.
+
+
 ### Brukervennlighetstest
 Vi har gjennomført en innledende brukervennlighetstest av BeredskapsPortalen (tidligere Nabohjelp) for å undersøke hvor enkelt det er for en ny bruker å navigere applikasjonen og gjennomføre essensielle oppgaver.
 
