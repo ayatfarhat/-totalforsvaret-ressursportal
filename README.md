@@ -710,6 +710,18 @@ GitHub Actions (`.github/workflows/ci.yml`) bygger appen og kjører testene ved 
 
 Oppgavene ligger i GitHub Projects, med MoSCoW-prioritet og sprint.
 
+### Kodestopp
+
+Gruppen har satt kodestopp mandag 30. november kl. 20.00, to dager før innleveringsfristen. Formålet er å unngå at applikasjonen slutter å virke rett før levering.
+
+Etter kodestopp gjelder:
+- Ingen ny funksjonalitet.
+- Bare retting av feil som hindrer applikasjonen i å starte eller kjøre.
+- Alle endringer går gjennom pull request. `main` er låst for direkte push.
+- Gruppen avgjør i fellesskap om en feil er alvorlig nok til å rettes.
+
+Dokumentasjon, kommentarer og testresultater kan oppdateres etter kodestopp, siden de ikke påvirker om applikasjonen kjører.
+
 ## Dokumentasjon i kode
 
 Koden er kommentert på enkel norsk, slik at også de i gruppa som ikke skrev en del, kan forstå den. De fleste filene starter med en kommentar om hva filen gjør, og kommentarene inne i koden forklarer hvorfor noe er gjort, ikke bare hva. Noen eksempler:
